@@ -112,6 +112,32 @@ The suite checks the exact example inventory, shell syntax, Python syntax, and r
 - COG + STAC pairing walkthrough (see [stac-cookbook](https://github.com/ZQM-Computing/stac-cookbook) example 08)
 - Internal mask vs. sidecar mask trade-offs
 
+## Coordinate reference systems and raster semantics
+
+A COG retains the source raster's CRS, geotransform, dimensions, band types, NoData, and overview semantics unless a conversion explicitly changes them. Inspect source and output metadata and compare pixel values, dimensions, bounds, and CRS; a valid COG layout alone does not prove that reprojection, resampling, NoData handling, or pixel values are correct. The repository's value/location-preservation example is the relevant local check.
+
+## Data provenance and licensing
+
+The local fixtures are synthetic and exist to exercise raster conversion and validation paths. They do not represent authoritative elevation, imagery, or environmental observations. When adapting the patterns, retain source/provider, acquisition date, license, CRS, processing parameters, and output checksums. Repository code is MIT-licensed; GDAL, Rasterio, rio-cogeo, xarray, and external raster data retain their own licenses and terms.
+
+## Performance and operational limits
+
+COG layout and internal overviews enable efficient windowed access when the storage server supports HTTP range requests. A successful local file check does not prove remote range behavior, object-store performance, cache behavior, or TiTiler capacity. CI validates bounded local examples; it does not benchmark large production rasters or remote object storage. Performance depends on tile/block size, overview strategy, compression, raster dimensions, band count, network, and storage.
+
+## Security
+
+Treat raster files, archives, URLs, and metadata as untrusted inputs. Review remote asset origins and output paths before running conversion commands; avoid overwriting source rasters. Do not embed signed URLs, access tokens, or private imagery in committed examples or generated artifacts. Restrict access to sensitive location imagery and derived rasters.
+
+## Relationships
+
+- **Catalog metadata:** [STAC cookbook](https://github.com/ZQM-Computing/stac-cookbook) documents catalogs and asset references for raster products.
+- **Columnar footprints/analysis:** [GeoParquet cookbook](https://github.com/ZQM-Computing/geoparquet-cookbook) and [DuckDB Spatial cookbook](https://github.com/ZQM-Computing/duckdb-spatial-cookbook) cover adjacent vector/analytics patterns.
+- **Portfolio index:** [geospatial-cookbooks](https://github.com/ZQM-Computing/geospatial-cookbooks) indexes the cookbook series; links do not create runtime dependencies.
+
+## Maintenance
+
+Maintained independently by ZQM Computing. Package metadata requires Python 3.11+; the CI workflow provisions Python 3.12 and GDAL 3.6+ in an isolated micromamba environment before running checks. Current workflow results apply only to the exact tested commit and runner configuration. Markdown-only changes are excluded by path filters.
+
 ## Contributing
 
 See [CONTRIBUTING.md](https://github.com/ZQM-Computing/cog-cookbook/blob/main/CONTRIBUTING.md). Report security issues to <zqmcomputing@gmail.com> — please do not open a public issue for those.
