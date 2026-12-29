@@ -12,9 +12,11 @@
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg) ![GitHub](https://img.shields.io/github/stars/ZQM-Computing/cog-cookbook?style=social)
 [![CI](https://github.com/ZQM-Computing/cog-cookbook/actions/workflows/ci.yml/badge.svg)](https://github.com/ZQM-Computing/cog-cookbook/actions/workflows/ci.yml)
 
+## Purpose and scope
+
 A **Cloud Optimized GeoTIFF (COG) cookbook** for creating, inspecting, validating, and serving cloud-friendly raster imagery. Examples cover raster layout checks, local synthetic fixtures, optional TiTiler tile serving, and xarray-based analysis. It is intended for GIS analysts, remote-sensing practitioners, and geospatial data engineers; remote services and production object storage require separate setup and validation.
 
-## Repository role and status
+## Status
 
 **Status:** Active, public.
 
@@ -112,7 +114,7 @@ The suite checks the exact example inventory, shell syntax, Python syntax, and r
 - COG + STAC pairing walkthrough (see [stac-cookbook](https://github.com/ZQM-Computing/stac-cookbook) example 08)
 - Internal mask vs. sidecar mask trade-offs
 
-## Coordinate reference systems and raster semantics
+## Coordinate reference systems and spatial semantics
 
 A COG retains the source raster's CRS, geotransform, dimensions, band types, NoData, and overview semantics unless a conversion explicitly changes them. Inspect source and output metadata and compare pixel values, dimensions, bounds, and CRS; a valid COG layout alone does not prove that reprojection, resampling, NoData handling, or pixel values are correct. The repository's value/location-preservation example is the relevant local check.
 
