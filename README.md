@@ -12,9 +12,14 @@
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg) ![GitHub](https://img.shields.io/github/stars/ZQM-Computing/cog-cookbook?style=social)
 [![CI](https://github.com/ZQM-Computing/cog-cookbook/actions/workflows/ci.yml/badge.svg)](https://github.com/ZQM-Computing/cog-cookbook/actions/workflows/ci.yml)
 
+
 ## Purpose and scope
 
 A **Cloud Optimized GeoTIFF (COG) cookbook** for creating, inspecting, validating, and serving cloud-friendly raster imagery. Examples cover raster layout checks, local synthetic fixtures, optional TiTiler tile serving, and xarray-based analysis. It is intended for GIS analysts, remote-sensing practitioners, and geospatial data engineers; remote services and production object storage require separate setup and validation.
+
+### Who this is for
+
+Geospatial developers, cloud engineers, and data engineers who store and serve large raster datasets from object storage. A COG is a regular GeoTIFF with internal tiling and overviews, which means HTTP range requests can fetch just the window you need.
 
 ## Status
 
@@ -25,10 +30,6 @@ A **Cloud Optimized GeoTIFF (COG) cookbook** for creating, inspecting, validatin
 **What it contributes:** Part of the ZQM Computing geospatial portfolio. This repository provides examples and guidance for the tools and workflows described below; validate each example against your own data, software versions, and operating environment before adopting it. The umbrella index for the series is [geospatial-cookbooks](https://github.com/ZQM-Computing/geospatial-cookbooks).
 
 **Standing:** This repository is maintained independently. Automated checks cover only the paths and environments configured in its workflows; they do not establish production readiness or operational certification.
-
-## Who this is for
-
-Geospatial developers, cloud engineers, and data engineers who store and serve large raster datasets from object storage. A COG is a regular GeoTIFF with internal tiling and overviews, which means HTTP range requests can fetch just the window you need.
 
 ## Prerequisites
 
@@ -60,7 +61,9 @@ gdal_create -outsize 512 512 -bands 1 -burn 7 \\
 bash examples/01-cog-creation/run.sh
 ```
 
-## Patterns
+## Examples / Patterns
+
+### Patterns
 
 | # | Example | What it demonstrates |
 | --- | --------- | ---------------------- |
@@ -72,11 +75,11 @@ bash examples/01-cog-creation/run.sh
 | 06 | `06-full-workflow` | End-to-end: create → validate → serve → analyze |
 | 07 | `07-source-cog-integrity` | Fail-closed synthetic GeoTIFF → COG comparison with source/COG hashes, CRS, geotransform, pixel checksums and overview evidence |
 
-## Did raster conversion preserve values and location?
+### Did raster conversion preserve values and location?
 
 The [source-versus-COG integrity walkthrough](docs/source-vs-cog-integrity.md) provides a **seventh executable recipe** that compares local synthetic source/COG pixel checksums, CRS/geotransform, band types, nodata metadata, sizes, SHA-256 provenance and strictly descending internal overviews. Its JSON output is evidence about a local fixture only—not a cloud range-request benchmark, bitwise proof for every raster type, or an environmental risk finding. Run it after Example 01 with Python 3.11+ and GDAL.
 
-## Repository layout
+### Repository layout
 
 ```text
 cog-cookbook/
@@ -99,6 +102,8 @@ cog-cookbook/
 
 ## Validation
 
+### Validation
+
 ```bash
 python -m pip install pytest ruff
 python -m ruff check examples tests
@@ -108,11 +113,11 @@ python -m pytest -q
 
 The suite checks the exact example inventory, shell syntax, Python syntax, and repository metadata. CI also enforces Ruff lint and formatting checks across `examples/` and `tests/`. When GDAL CLI tools are installed, it also creates a synthetic raster and executes examples 01, 02, 05, and 06, checking key output artifacts and raster metadata. Example 07 additionally compares local source/COG evidence and rejects ordinary GeoTIFF outputs or mismatched raster properties. Example 05 compares GDAL band checksums for full and windowed local reads from the source GeoTIFF and generated COG, and verifies that the requested window is narrower than the full raster; its timings remain illustrative rather than a controlled benchmark. Example 02 exits nonzero when GDAL cannot positively identify the input as a COG; it is a local metadata gate, not a substitute for independent conformance validation or remote HTTP range-request testing. CI installs `gdal-bin` and runs this integration path. The TiTiler example documents server invocation but does not launch a service in CI; the xarray example is syntax-checked only and requires its documented Python dependencies and a prepared COG for runtime use.
 
-## Roadmap
+### Documentation and validation
 
-- `rio-cogeo validate` as an alternative validation path
-- COG + STAC pairing walkthrough (see [stac-cookbook](https://github.com/ZQM-Computing/stac-cookbook) example 08)
-- Internal mask vs. sidecar mask trade-offs
+For setup instructions, reproducible examples, data provenance, CRS/SRID assumptions, security guidance, and dependency labels, follow the [ZQM geospatial repository documentation standard](https://github.com/ZQM-Computing/geospatial-cookbooks/blob/main/docs/repository-documentation-standard.md).
+
+The configured CI workflow is the source of truth for automated checks. A passing workflow establishes only that its checks passed for that commit; it does not certify production deployment or prove that every dependency and operating environment was covered.
 
 ## Coordinate reference systems and spatial semantics
 
@@ -124,6 +129,8 @@ The local fixtures are synthetic and exist to exercise raster conversion and val
 
 ## Performance and operational limits
 
+### Performance and operational limits
+
 COG layout and internal overviews enable efficient windowed access when the storage server supports HTTP range requests. A successful local file check does not prove remote range behavior, object-store performance, cache behavior, or TiTiler capacity. CI validates bounded local examples; it does not benchmark large production rasters or remote object storage. Performance depends on tile/block size, overview strategy, compression, raster dimensions, band count, network, and storage.
 
 ## Security
@@ -132,19 +139,13 @@ Treat raster files, archives, URLs, and metadata as untrusted inputs. Review rem
 
 ## Relationships
 
+### Relationships
+
 - **Catalog metadata:** [STAC cookbook](https://github.com/ZQM-Computing/stac-cookbook) documents catalogs and asset references for raster products.
 - **Columnar footprints/analysis:** [GeoParquet cookbook](https://github.com/ZQM-Computing/geoparquet-cookbook) and [DuckDB Spatial cookbook](https://github.com/ZQM-Computing/duckdb-spatial-cookbook) cover adjacent vector/analytics patterns.
 - **Portfolio index:** [geospatial-cookbooks](https://github.com/ZQM-Computing/geospatial-cookbooks) indexes the cookbook series; links do not create runtime dependencies.
 
-## Maintenance
-
-Maintained independently by ZQM Computing. Package metadata requires Python 3.11+; the CI workflow provisions Python 3.12 and GDAL 3.6+ in an isolated micromamba environment before running checks. Current workflow results apply only to the exact tested commit and runner configuration. Markdown-only changes are excluded by path filters.
-
-## Contributing
-
-See [CONTRIBUTING.md](https://github.com/ZQM-Computing/cog-cookbook/blob/main/CONTRIBUTING.md). Report security issues to <zqmcomputing@gmail.com> — please do not open a public issue for those.
-
-## More from this series
+### More from this series
 
 - [postgis-cookbook](https://github.com/ZQM-Computing/postgis-cookbook) — PostGIS SQL examples: spatial indexing, joins & KNN, SRID management, vector tiles, data quality, partitioning
 - [duckdb-spatial-cookbook](https://github.com/ZQM-Computing/duckdb-spatial-cookbook) — DuckDB Spatial patterns for analytical geospatial SQL: GeoParquet, spatial joins, KNN, H3 aggregation — no server required
@@ -161,11 +162,21 @@ See [CONTRIBUTING.md](https://github.com/ZQM-Computing/cog-cookbook/blob/main/CO
 - [proxmox-ceph-operations](https://github.com/ZQM-Computing/proxmox-ceph-operations) — Proxmox VE + Ceph operations runbooks: health checks, backup discipline, OSD replacement, upgrade checklists
 - [geospatial-cookbooks](https://github.com/ZQM-Computing/geospatial-cookbooks) — Umbrella index for ZQM Computing geospatial cookbooks
 
-## Documentation and validation
+## Maintenance
 
-For setup instructions, reproducible examples, data provenance, CRS/SRID assumptions, security guidance, and dependency labels, follow the [ZQM geospatial repository documentation standard](https://github.com/ZQM-Computing/geospatial-cookbooks/blob/main/docs/repository-documentation-standard.md).
+### Maintenance
 
-The configured CI workflow is the source of truth for automated checks. A passing workflow establishes only that its checks passed for that commit; it does not certify production deployment or prove that every dependency and operating environment was covered.
+Maintained independently by ZQM Computing. Package metadata requires Python 3.11+; the CI workflow provisions Python 3.12 and GDAL 3.6+ in an isolated micromamba environment before running checks. Current workflow results apply only to the exact tested commit and runner configuration. Markdown-only changes are excluded by path filters.
+
+### Roadmap
+
+- `rio-cogeo validate` as an alternative validation path
+- COG + STAC pairing walkthrough (see [stac-cookbook](https://github.com/ZQM-Computing/stac-cookbook) example 08)
+- Internal mask vs. sidecar mask trade-offs
+
+## Contributing
+
+See [CONTRIBUTING.md](https://github.com/ZQM-Computing/cog-cookbook/blob/main/CONTRIBUTING.md). Report security issues to <zqmcomputing@gmail.com> — please do not open a public issue for those.
 
 ## License
 
