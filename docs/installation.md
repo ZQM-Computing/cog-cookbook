@@ -16,13 +16,13 @@ For Windows/macOS, use the official [GDAL installation guidance](https://gdal.or
 
 ## Optional Python/xarray environment
 
-The xarray pattern requires Python 3.11+ with xarray and rioxarray. The README does not pin their versions, so create an isolated environment and resolve compatible versions before treating it as reproducible:
+The xarray pattern (Example 04) requires Python 3.11+ with xarray and rioxarray. These direct dependencies are now declared in the `xarray` optional extra in `pyproject.toml`. Their versions are intentionally not claimed as tested; resolve and lock a compatible set before treating the environment as reproducible:
 
 ```bash
 python3.11 -m venv .venv
 source .venv/bin/activate
 python -m pip install --upgrade pip
-python -m pip install xarray rioxarray
+python -m pip install -e ".[xarray]"
 python -c "import xarray, rioxarray; print(xarray.__version__, rioxarray.__version__)"
 ```
 
@@ -31,7 +31,7 @@ Windows PowerShell:
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
-python -m pip install xarray rioxarray
+python -m pip install -e ".[xarray]"
 python -c "import xarray, rioxarray; print(xarray.__version__, rioxarray.__version__)"
 ```
 
