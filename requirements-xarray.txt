@@ -1,0 +1,3 @@
+# Optional dependencies for examples/04-xarray-integration/run.py
+xarray
+rioxarray
