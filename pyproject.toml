@@ -8,12 +8,6 @@ license = {text = "MIT"}
 authors = [{name = "ZQM Computing", email = "zqmcomputing@gmail.com"}]
 keywords = ["cog", "geotiff", "raster", "cloud", "geospatial", "titiler", "xarray"]
 
-[project.optional-dependencies]
-xarray = [
-    "xarray",
-    "rioxarray",
-]
-
 [project.urls]
 Homepage = "https://github.com/ZQM-Computing/cog-cookbook"
 
