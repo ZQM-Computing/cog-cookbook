@@ -12,7 +12,6 @@
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg) ![GitHub](https://img.shields.io/github/stars/ZQM-Computing/cog-cookbook?style=social)
 [![CI](https://github.com/ZQM-Computing/cog-cookbook/actions/workflows/ci.yml/badge.svg)](https://github.com/ZQM-Computing/cog-cookbook/actions/workflows/ci.yml)
 
-
 ## Purpose and scope
 
 A **Cloud Optimized GeoTIFF (COG) cookbook** for creating, inspecting, validating, and serving cloud-friendly raster imagery. Examples cover raster layout checks, local synthetic fixtures, optional TiTiler tile serving, and xarray-based analysis. It is intended for GIS analysts, remote-sensing practitioners, and geospatial data engineers; remote services and production object storage require separate setup and validation.
@@ -106,8 +105,6 @@ cog-cookbook/
 
 ## Validation
 
-### Validation
-
 ```bash
 python -m pip install pytest ruff
 python -m ruff check examples tests
@@ -133,8 +130,6 @@ The local fixtures are synthetic and exist to exercise raster conversion and val
 
 ## Performance and operational limits
 
-### Performance and operational limits
-
 COG layout and internal overviews enable efficient windowed access when the storage server supports HTTP range requests. A successful local file check does not prove remote range behavior, object-store performance, cache behavior, or TiTiler capacity. CI validates bounded local examples; it does not benchmark large production rasters or remote object storage. Performance depends on tile/block size, overview strategy, compression, raster dimensions, band count, network, and storage.
 
 ## Security
@@ -142,8 +137,6 @@ COG layout and internal overviews enable efficient windowed access when the stor
 Treat raster files, archives, URLs, and metadata as untrusted inputs. Review remote asset origins and output paths before running conversion commands; avoid overwriting source rasters. Do not embed signed URLs, access tokens, or private imagery in committed examples or generated artifacts. Restrict access to sensitive location imagery and derived rasters.
 
 ## Relationships
-
-### Relationships
 
 - **Catalog metadata:** [STAC cookbook](https://github.com/ZQM-Computing/stac-cookbook) documents catalogs and asset references for raster products.
 - **Columnar footprints/analysis:** [GeoParquet cookbook](https://github.com/ZQM-Computing/geoparquet-cookbook) and [DuckDB Spatial cookbook](https://github.com/ZQM-Computing/duckdb-spatial-cookbook) cover adjacent vector/analytics patterns.
@@ -167,8 +160,6 @@ Treat raster files, archives, URLs, and metadata as untrusted inputs. Review rem
 - [geospatial-cookbooks](https://github.com/ZQM-Computing/geospatial-cookbooks) — Umbrella index for ZQM Computing geospatial cookbooks
 
 ## Maintenance
-
-### Maintenance
 
 Maintained independently by ZQM Computing. Package metadata requires Python 3.11+; the CI workflow provisions Python 3.12 and GDAL 3.6+ in an isolated micromamba environment before running checks. Current workflow results apply only to the exact tested commit and runner configuration. Markdown-only changes are excluded by path filters.
 
