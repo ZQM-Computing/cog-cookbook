@@ -44,7 +44,7 @@ See [docs/installation.md](docs/installation.md) for software setup, platform pr
 ```bash
 # Ubuntu
 sudo apt-get install gdal-bin
-python -m pip install -e ".[xarray]"
+python -m pip install -r requirements-xarray.txt
 ```
 
 ## Quickstart
