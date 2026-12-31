@@ -26,6 +26,7 @@ permissions:
 
 jobs:
   detect:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: [self-hosted, Linux, X64, zqm-linux]
     timeout-minutes: 30
     outputs:
@@ -54,27 +55,32 @@ jobs:
 
   python:
     needs: detect
-    if: needs.detect.outputs.python == 'true'
+    if: ${{ (needs.detect.outputs.python == 'true') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: [self-hosted, Linux, X64, zqm-linux]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      # Use a job-local environment: self-hosted runners need no root or sudo.
-      - name: Set up Python and GDAL
-        uses: mamba-org/setup-micromamba@add3a49764cedee8ee24e82dfde87f5bc2914462 # v2
+      # GDAL CLI tools come from apt (mapserver-cookbook pattern): the
+      # micromamba create step was killed (exit code null) on the
+      # self-hosted runners, on main (#261) and on this PR alike.
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          micromamba-version: '2.0.5-0'
-          environment-name: ci
-          create-args: >-
-            python=3.12
-            pip
-            gdal>=3.6
-          micromamba-root-path: ${{ runner.temp }}/micromamba
-          micromamba-binary-path: ${{ runner.temp }}/micromamba-bin/micromamba
-          init-shell: none
-          post-cleanup: all
+          python-version: "3.12"
+      - name: Install GDAL CLI tools
+        run: |
+          privilege=()
+          if [ "$(id -u)" -ne 0 ]; then
+            if ! command -v sudo >/dev/null 2>&1; then
+              echo "Package setup requires root or passwordless sudo." >&2
+              exit 1
+            fi
+            privilege=(sudo -n)
+          fi
+          "${privilege[@]}" dpkg --configure -a
+          "${privilege[@]}" apt-get update
+          "${privilege[@]}" apt-get install --yes gdal-bin
       - name: Install and test
-        shell: micromamba-shell {0}
         run: |
           set -euo pipefail
           gdalinfo --version
@@ -93,7 +99,7 @@ jobs:
 
   node:
     needs: detect
-    if: needs.detect.outputs.node == 'true'
+    if: ${{ (needs.detect.outputs.node == 'true') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: [self-hosted, Linux, X64, zqm-linux]
     timeout-minutes: 30
     steps:
@@ -112,7 +118,7 @@ jobs:
 
   go:
     needs: detect
-    if: needs.detect.outputs.go == 'true'
+    if: ${{ (needs.detect.outputs.go == 'true') && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
     runs-on: [self-hosted, Linux, X64, zqm-linux]
     timeout-minutes: 30
     steps:
@@ -125,6 +131,7 @@ jobs:
         run: go test ./...
 
   docs:
+    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: [self-hosted, Linux, X64, zqm-linux]
     timeout-minutes: 30
     steps:
